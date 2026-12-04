@@ -5,22 +5,105 @@ namespace App\Http\Controllers;
 use App\Models\Siswa;
 use App\Models\Kelas;
 use App\Models\TahunAjaran;
+use App\Services\SiswaExcelService;
 use Illuminate\Http\Request;
 
 class SiswaController extends Controller
 {
-    public function index(Request $request)
+    private function buildFilterQuery(Request $request)
     {
         $query = Siswa::query();
         if ($request->search) {
-            $query->where('nama', 'like', "%{$request->search}%")
-                ->orWhere('nis', 'like', "%{$request->search}%");
+            $query->where(function ($q) use ($request) {
+                $q->where('nama', 'like', "%{$request->search}%")
+                    ->orWhere('nis', 'like', "%{$request->search}%")
+                    ->orWhere('nisn', 'like', "%{$request->search}%")
+                    ->orWhere('nik', 'like', "%{$request->search}%");
+            });
         }
         if ($request->status) {
             $query->where('status', $request->status);
         }
-        $siswa = $query->latest()->paginate(15)->withQueryString();
+        return $query;
+    }
+
+    public function index(Request $request)
+    {
+        $siswa = $this->buildFilterQuery($request)->latest()->paginate(15)->withQueryString();
         return view('siswa.index', compact('siswa'));
+    }
+
+    public function export(Request $request, SiswaExcelService $excelService)
+    {
+        $siswaList = $this->buildFilterQuery($request)->with('kelas')->latest()->get();
+        $spreadsheet = $excelService->buildExportSpreadsheet($siswaList);
+        $tempPath = $excelService->saveToTempFile($spreadsheet);
+
+        $filename = 'data-siswa-' . now()->format('Y-m-d_His') . '.xlsx';
+
+        return response()->download($tempPath, $filename, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    public function template(SiswaExcelService $excelService)
+    {
+        $spreadsheet = $excelService->buildTemplateSpreadsheet();
+        $tempPath = $excelService->saveToTempFile($spreadsheet);
+
+        return response()->download($tempPath, 'template-import-siswa.xlsx', [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ])->deleteFileAfterSend(true);
+    }
+
+    public function import(Request $request, SiswaExcelService $excelService)
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
+            'mode' => 'nullable|in:upsert,skip',
+        ], [
+            'file.required' => 'Pilih file Excel terlebih dahulu.',
+            'file.mimes' => 'Format file harus .xlsx, .xls, atau .csv.',
+            'file.max' => 'Ukuran file maksimal 5 MB.',
+        ]);
+
+        $mode = $request->input('mode', 'upsert');
+
+        try {
+            $result = $excelService->importFromFile($request->file('file')->getRealPath(), $mode);
+        } catch (\Throwable $e) {
+            return redirect()->route('siswa.index')
+                ->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());
+        }
+
+        $summaryParts = [];
+        if ($result['created'] > 0) {
+            $summaryParts[] = "{$result['created']} ditambahkan";
+        }
+        if ($result['updated'] > 0) {
+            $summaryParts[] = "{$result['updated']} diperbarui";
+        }
+        if ($result['skipped'] > 0) {
+            $summaryParts[] = "{$result['skipped']} dilewati";
+        }
+
+        $totalProcessed = $result['created'] + $result['updated'] + $result['skipped'];
+        $redirect = redirect()->route('siswa.index');
+
+        if ($totalProcessed > 0) {
+            $redirect->with('success', 'Import selesai: ' . implode(', ', $summaryParts) . '.');
+        }
+
+        if (!empty($result['errors'])) {
+            $redirect->with('import_errors', $result['errors']);
+            if ($totalProcessed === 0) {
+                $redirect->with('error', 'Import gagal. Periksa daftar kesalahan di bawah.');
+            }
+        } elseif ($totalProcessed === 0) {
+            $redirect->with('error', 'Tidak ada data siswa yang diproses dari file tersebut.');
+        }
+
+        return $redirect;
     }
 
     public function create()
@@ -33,6 +116,7 @@ class SiswaController extends Controller
         $validated = $request->validate([
             'nis' => 'required|unique:siswa',
             'nisn' => 'nullable|unique:siswa',
+            'nik' => 'nullable|string|max:16|unique:siswa,nik',
             'nama' => 'required|string|max:255',
             'nama_panggilan' => 'nullable|string|max:255',
             'jenis_kelamin' => 'required|in:L,P',
@@ -137,6 +221,7 @@ class SiswaController extends Controller
         $validated = $request->validate([
             'nis' => 'required|unique:siswa,nis,' . $siswa->id,
             'nisn' => 'nullable|unique:siswa,nisn,' . $siswa->id,
+            'nik' => 'nullable|string|max:16|unique:siswa,nik,' . $siswa->id,
             'nama' => 'required|string|max:255',
             'nama_panggilan' => 'nullable|string|max:255',
             'jenis_kelamin' => 'required|in:L,P',

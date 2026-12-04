@@ -32,6 +32,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', [DashboardController::class , 'index'])->name('dashboard');
 
     // Data Master
+    Route::get('siswa/export', [SiswaController::class , 'export'])->name('siswa.export');
+    Route::get('siswa/template', [SiswaController::class , 'template'])->name('siswa.template');
+    Route::post('siswa/import', [SiswaController::class , 'import'])->name('siswa.import');
     Route::resource('siswa', SiswaController::class);
     Route::resource('guru', GuruController::class);
     Route::resource('kelas', KelasController::class)->parameters(['kelas' => 'kela']);

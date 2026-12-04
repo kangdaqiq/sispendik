@@ -377,4 +377,55 @@ class PendaftaranTest extends TestCase
         $this->assertEquals($groupGuru, $sentMessages[0]['phone']);
         $this->assertStringContainsString('PENDAFTARAN SISWA BARU', $sentMessages[0]['message']);
     }
+
+    public function test_terima_pendaftaran_maps_nisn_and_nik_separately(): void
+    {
+        $admin = \App\Models\User::factory()->create([
+            'role' => 'admin',
+            'email_verified_at' => now(),
+        ]);
+
+        $jurusan = $this->createTestJurusan();
+        $pendaftaran = Pendaftaran::create([
+            'jurusan_id' => $jurusan->id,
+            'nik' => '1812024207110004',
+            'nisn' => '0112345678',
+            'no_kk' => '1812020101010001',
+            'nama' => 'Zalfa Test',
+            'jenis_kelamin' => 'P',
+            'tempat_lahir' => 'Murni Jaya',
+            'tanggal_lahir' => '2011-07-02',
+            'agama' => 'Islam',
+            'no_telp' => '085758446107',
+            'sekolah_asal' => 'SMP Islam',
+            'anak_ke' => 1,
+            'dari_bersaudara' => 4,
+            'status_anak' => 'kandung',
+            'berat_badan' => 42,
+            'tinggi_badan' => 150,
+            'provinsi' => 'SUMATERA SELATAN',
+            'kabupaten' => 'MUARA ENIM',
+            'kecamatan' => 'TANAH ABANG',
+            'desa' => 'RAJA',
+            'alamat_detail' => 'Dusun V',
+            'status_ayah' => 'masih_hidup',
+            'nama_ayah' => 'Eko',
+            'status_ibu' => 'masih_hidup',
+            'nama_ibu' => 'Tunika',
+            'foto_kk' => 'temp/kk.jpg',
+            'foto_ktp_ortu' => 'temp/ktp.jpg',
+            'foto_akte_kelahiran' => 'temp/akte.jpg',
+        ]);
+
+        $response = $this->actingAs($admin)->post(route('admin.pendaftaran.terima', $pendaftaran), [
+            'nis' => '20261224',
+        ]);
+
+        $response->assertRedirect(route('admin.pendaftaran.index'));
+        $this->assertDatabaseHas('siswa', [
+            'nis' => '20261224',
+            'nisn' => '0112345678',
+            'nik' => '1812024207110004',
+        ]);
+    }
 }

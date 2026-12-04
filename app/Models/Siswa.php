@@ -10,6 +10,7 @@ class Siswa extends Model
     protected $fillable = [
         'nis',
         'nisn',
+        'nik',
         'nama',
         'nama_panggilan',
         'jenis_kelamin',

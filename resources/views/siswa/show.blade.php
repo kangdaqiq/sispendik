@@ -31,7 +31,10 @@
                         </a>
                     </li>
                     <li class="list-group-item">
-                        <b>NISN</b> <a class="float-right">{{ $siswa->nisn }}</a>
+                        <b>NISN</b> <a class="float-right">{{ $siswa->nisn ?? '-' }}</a>
+                    </li>
+                    <li class="list-group-item">
+                        <b>NIK</b> <a class="float-right">{{ $siswa->nik ?? '-' }}</a>
                     </li>
                 </ul>
 

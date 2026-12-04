@@ -48,7 +48,8 @@ class AdminPendaftaranController extends Controller
         // Create Siswa record
         Siswa::create([
             'nis' => $request->nis,
-            'nisn' => $pendaftaran->nik, // We use NIK or a generic value since NISN usually comes later, using NIK temporarily if NISN is missing
+            'nisn' => filled($pendaftaran->nisn) ? $pendaftaran->nisn : null,
+            'nik' => filled($pendaftaran->nik) ? $pendaftaran->nik : null,
             'nama' => $pendaftaran->nama,
             'nama_panggilan' => $pendaftaran->nama_panggilan,
             'jenis_kelamin' => $pendaftaran->jenis_kelamin,
