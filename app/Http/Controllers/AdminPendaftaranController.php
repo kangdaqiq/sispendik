@@ -50,6 +50,7 @@ class AdminPendaftaranController extends Controller
             'nis' => $request->nis,
             'nisn' => filled($pendaftaran->nisn) ? $pendaftaran->nisn : null,
             'nik' => filled($pendaftaran->nik) ? $pendaftaran->nik : null,
+            'tahun_masuk' => $pendaftaran->created_at?->year ?? now()->year,
             'nama' => $pendaftaran->nama,
             'nama_panggilan' => $pendaftaran->nama_panggilan,
             'jenis_kelamin' => $pendaftaran->jenis_kelamin,

@@ -61,6 +61,7 @@ class SiswaExcelService
         'pendidikan_wali' => ['label' => 'Pendidikan Wali', 'string' => false],
         'pekerjaan_wali' => ['label' => 'Pekerjaan Wali', 'string' => false],
         'no_telp_wali' => ['label' => 'No Telp Wali', 'string' => true],
+        'tahun_masuk' => ['label' => 'Tahun Masuk', 'string' => false],
         'status' => ['label' => 'Status', 'string' => false],
     ];
 
@@ -132,6 +133,9 @@ class SiswaExcelService
         'pekerjaanwali' => 'pekerjaan_wali',
         'notelpwali' => 'no_telp_wali',
         'nohpwali' => 'no_telp_wali',
+        'tahunmasuk' => 'tahun_masuk',
+        'thnmasuk' => 'tahun_masuk',
+        'angkatan' => 'tahun_masuk',
         'status' => 'status',
         'statussiswa' => 'status',
     ];
@@ -236,6 +240,7 @@ class SiswaExcelService
             'pendidikan_wali' => '',
             'pekerjaan_wali' => '',
             'no_telp_wali' => '',
+            'tahun_masuk' => (int) date('Y'),
             'status' => 'aktif',
         ];
 
@@ -277,6 +282,7 @@ class SiswaExcelService
             ['Status Anak:', 'kandung, tiri, atau angkat.'],
             ['Status Ayah / Ibu:', 'masih_hidup atau sudah_meninggal.'],
             ['Status Siswa:', 'aktif, nonaktif, lulus, atau pindah (default: aktif jika dikosongkan).'],
+            ['Tahun Masuk:', 'Tahun 4 digit, contoh: ' . date('Y') . '.'],
             ['Catatan:', 'Hapus baris contoh pada sheet "Data Siswa" sebelum mengunggah file import.'],
         ];
 
@@ -289,7 +295,7 @@ class SiswaExcelService
         }
 
         $guide->getStyle('A1')->getFont()->setBold(true)->setSize(13);
-        $guide->getStyle('A3:A10')->getFont()->setBold(true);
+        $guide->getStyle('A3:A' . count($instructions))->getFont()->setBold(true);
         $guide->getColumnDimension('A')->setWidth(28);
         $guide->getColumnDimension('B')->setWidth(85);
 
@@ -426,6 +432,16 @@ class SiswaExcelService
 
             $nisn = $this->cleanIdentifier($data['nisn'] ?? null);
 
+            $tahunMasuk = null;
+            if (array_key_exists('tahun_masuk', $data) && $this->cleanString($data['tahun_masuk']) !== null) {
+                $rawTahun = $this->cleanString($data['tahun_masuk']);
+                if (is_numeric($rawTahun) && (int) $rawTahun >= 1900 && (int) $rawTahun <= 2100 && (float) $rawTahun == (int) $rawTahun) {
+                    $tahunMasuk = (int) $rawTahun;
+                } else {
+                    $rowErrors[] = 'Tahun Masuk harus berupa tahun 4 digit (1900–2100)';
+                }
+            }
+
             if (!empty($rowErrors)) {
                 $result['errors'][] = "Baris {$excelRowNum}" . ($nis ? " (NIS {$nis})" : '') . ': ' . implode('; ', $rowErrors) . '.';
                 continue;
@@ -470,6 +486,9 @@ class SiswaExcelService
             }
             if ($nik !== null) {
                 $payload['nik'] = $nik;
+            }
+            if ($tahunMasuk !== null) {
+                $payload['tahun_masuk'] = $tahunMasuk;
             }
             if (array_key_exists('tanggal_lahir', $data) && $tanggalLahir !== null) {
                 $payload['tanggal_lahir'] = $tanggalLahir;

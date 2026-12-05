@@ -24,20 +24,26 @@
 
                 <h4 class="mb-3 border-bottom pb-2 text-primary"><i class="fas fa-user"></i> Data Pribadi</h4>
                 <div class="row mb-4">
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>NIS <span class="text-danger">*</span></label>
                         <input type="text" name="nis" class="form-control @error('nis') is-invalid @enderror"
                             value="{{ old('nis') }}" required>
                     </div>
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>NISN</label>
                         <input type="text" name="nisn" class="form-control @error('nisn') is-invalid @enderror"
                             value="{{ old('nisn') }}">
                     </div>
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>NIK</label>
                         <input type="text" name="nik" class="form-control @error('nik') is-invalid @enderror"
                             value="{{ old('nik') }}" maxlength="16">
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label>Tahun Masuk</label>
+                        <input type="number" name="tahun_masuk" min="1900" max="2100"
+                            class="form-control @error('tahun_masuk') is-invalid @enderror"
+                            value="{{ old('tahun_masuk', date('Y')) }}" placeholder="{{ date('Y') }}">
                     </div>
                     <div class="col-md-6 form-group">
                         <label>Nama Lengkap <span class="text-danger">*</span></label>

@@ -36,6 +36,9 @@
                     <li class="list-group-item">
                         <b>NIK</b> <a class="float-right">{{ $siswa->nik ?? '-' }}</a>
                     </li>
+                    <li class="list-group-item">
+                        <b>Tahun Masuk</b> <a class="float-right">{{ $siswa->tahun_masuk ?? '-' }}</a>
+                    </li>
                 </ul>
 
                 <a href="{{ route('siswa.edit', $siswa) }}" class="btn btn-primary btn-block"><b><i class="fas fa-edit mr-1"></i> Edit</b></a>

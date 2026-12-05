@@ -42,6 +42,12 @@
                     <i class="fas fa-search"></i>
                     <input type="text" name="search" placeholder="Cari nama / NIS / NISN / NIK..." value="{{ request('search') }}">
                 </div>
+                <select name="tahun_masuk" class="form-control" style="width:160px">
+                    <option value="">Semua Tahun Masuk</option>
+                    @foreach($tahunMasukList ?? [] as $tahun)
+                        <option value="{{ $tahun }}" {{ request('tahun_masuk') == $tahun ? 'selected' : '' }}>{{ $tahun }}</option>
+                    @endforeach
+                </select>
                 <select name="status" class="form-control" style="width:160px">
                     <option value="">Semua Status</option>
                     <option value="aktif" {{ request('status') == 'aktif' ? 'selected' : '' }}>Aktif</option>
@@ -60,6 +66,7 @@
                             <th>Nama</th>
                             <th>JK</th>
                             <th>Kelas</th>
+                            <th>Tahun Masuk</th>
                             <th>Status</th>
                             <th>Aksi</th>
                         </tr>
@@ -72,6 +79,7 @@
                                 <td><strong>{{ $s->nama }}</strong></td>
                                 <td>{{ $s->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
                                 <td class="text-muted">{{ $s->kelasAktif()?->nama ?? '-' }}</td>
+                                <td>{{ $s->tahun_masuk ?? '-' }}</td>
                                 <td>
                                     <span
                                         class="badge {{ match ($s->status) { 'aktif' => 'badge-success', 'lulus' => 'badge-info', default => 'badge-danger'} }}">
@@ -95,7 +103,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="7" class="text-muted" style="text-align:center;padding:32px">Tidak ada data siswa
+                                <td colspan="8" class="text-muted" style="text-align:center;padding:32px">Tidak ada data siswa
                                 </td>
                             </tr>
                         @endforelse

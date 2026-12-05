@@ -12,23 +12,30 @@
             <form action="{{ route('siswa.update', $siswa) }}" method="POST" enctype="multipart/form-data">
                 @csrf @method('PUT')
                 <div class="row mb-4">
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>NIS <span class="text-danger">*</span></label>
                         <input type="text" name="nis" class="form-control @error('nis') is-invalid @enderror"
                             value="{{ old('nis', $siswa->nis) }}" required>
                         @error('nis')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>NISN</label>
                         <input type="text" name="nisn" class="form-control @error('nisn') is-invalid @enderror"
                             value="{{ old('nisn', $siswa->nisn) }}">
                         @error('nisn')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
-                    <div class="col-md-4 form-group">
+                    <div class="col-md-3 form-group">
                         <label>NIK</label>
                         <input type="text" name="nik" class="form-control @error('nik') is-invalid @enderror"
                             value="{{ old('nik', $siswa->nik) }}" maxlength="16">
                         @error('nik')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label>Tahun Masuk</label>
+                        <input type="number" name="tahun_masuk" min="1900" max="2100"
+                            class="form-control @error('tahun_masuk') is-invalid @enderror"
+                            value="{{ old('tahun_masuk', $siswa->tahun_masuk) }}" placeholder="{{ date('Y') }}">
+                        @error('tahun_masuk')<div class="invalid-feedback">{{ $message }}</div>@enderror
                     </div>
                     <div class="col-md-6 form-group">
                         <label>Nama Lengkap <span class="text-danger">*</span></label>

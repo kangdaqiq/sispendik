@@ -24,13 +24,21 @@ class SiswaController extends Controller
         if ($request->status) {
             $query->where('status', $request->status);
         }
+        if ($request->filled('tahun_masuk')) {
+            $query->where('tahun_masuk', $request->tahun_masuk);
+        }
         return $query;
     }
 
     public function index(Request $request)
     {
         $siswa = $this->buildFilterQuery($request)->latest()->paginate(15)->withQueryString();
-        return view('siswa.index', compact('siswa'));
+        $tahunMasukList = Siswa::whereNotNull('tahun_masuk')
+            ->distinct()
+            ->orderByDesc('tahun_masuk')
+            ->pluck('tahun_masuk');
+
+        return view('siswa.index', compact('siswa', 'tahunMasukList'));
     }
 
     public function export(Request $request, SiswaExcelService $excelService)
@@ -117,6 +125,7 @@ class SiswaController extends Controller
             'nis' => 'required|unique:siswa',
             'nisn' => 'nullable|unique:siswa',
             'nik' => 'nullable|string|max:16|unique:siswa,nik',
+            'tahun_masuk' => 'nullable|integer|min:1900|max:2100',
             'nama' => 'required|string|max:255',
             'nama_panggilan' => 'nullable|string|max:255',
             'jenis_kelamin' => 'required|in:L,P',
@@ -222,6 +231,7 @@ class SiswaController extends Controller
             'nis' => 'required|unique:siswa,nis,' . $siswa->id,
             'nisn' => 'nullable|unique:siswa,nisn,' . $siswa->id,
             'nik' => 'nullable|string|max:16|unique:siswa,nik,' . $siswa->id,
+            'tahun_masuk' => 'nullable|integer|min:1900|max:2100',
             'nama' => 'required|string|max:255',
             'nama_panggilan' => 'nullable|string|max:255',
             'jenis_kelamin' => 'required|in:L,P',

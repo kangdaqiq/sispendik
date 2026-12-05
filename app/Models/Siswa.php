@@ -11,6 +11,7 @@ class Siswa extends Model
         'nis',
         'nisn',
         'nik',
+        'tahun_masuk',
         'nama',
         'nama_panggilan',
         'jenis_kelamin',
@@ -64,7 +65,10 @@ class Siswa extends Model
         'status',
         'user_id'
     ];
-    protected $casts = ['tanggal_lahir' => 'date'];
+    protected $casts = [
+        'tanggal_lahir' => 'date',
+        'tahun_masuk' => 'integer',
+    ];
 
     public function kelas()
     {

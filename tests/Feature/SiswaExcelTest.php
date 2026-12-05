@@ -57,6 +57,7 @@ class SiswaExcelTest extends TestCase
             'nis' => '20260001',
             'nisn' => '0011223344',
             'nik' => '1812024207110004',
+            'tahun_masuk' => 2026,
             'nama' => 'Zalfa Naila',
             'jenis_kelamin' => 'P',
             'tanggal_lahir' => '2011-07-02',
@@ -68,12 +69,13 @@ class SiswaExcelTest extends TestCase
             'nis' => '20260002',
             'nisn' => '0099887766',
             'nik' => '1812024207110009',
+            'tahun_masuk' => 2025,
             'nama' => 'Budi Lulus',
             'jenis_kelamin' => 'L',
             'status' => 'lulus',
         ]);
 
-        $response = $this->actingAs($admin)->get(route('siswa.export', ['status' => 'aktif']));
+        $response = $this->actingAs($admin)->get(route('siswa.export', ['status' => 'aktif', 'tahun_masuk' => 2026]));
 
         $response->assertStatus(200);
         $this->assertStringContainsString(
@@ -213,6 +215,7 @@ class SiswaExcelTest extends TestCase
             'nis' => '20269999',
             'nisn' => '0098765432',
             'nik' => '1812024207110099',
+            'tahun_masuk' => 2024,
             'nama' => 'Roundtrip Siswa',
             'jenis_kelamin' => 'P',
             'tempat_lahir' => 'Palembang',
@@ -255,6 +258,7 @@ class SiswaExcelTest extends TestCase
             'nis' => '20269999',
             'nisn' => '0098765432',
             'nik' => '1812024207110099',
+            'tahun_masuk' => 2024,
             'nama' => 'Roundtrip Siswa',
             'jenis_kelamin' => 'P',
             'tempat_lahir' => 'Palembang',
@@ -262,6 +266,66 @@ class SiswaExcelTest extends TestCase
             'nama_ayah' => 'Ayah Roundtrip',
             'nama_ibu' => 'Ibu Roundtrip',
             'status' => 'aktif',
+        ]);
+    }
+
+    public function test_siswa_crud_and_index_filter_with_tahun_masuk(): void
+    {
+        $admin = $this->createAdmin();
+
+        $storeResponse = $this->actingAs($admin)->post(route('siswa.store'), [
+            'nis' => '20267777',
+            'nisn' => '0077776666',
+            'nik' => '1812024207117777',
+            'tahun_masuk' => 2025,
+            'nama' => 'Siswa Tahun Masuk',
+            'jenis_kelamin' => 'L',
+        ]);
+        $storeResponse->assertRedirect(route('siswa.index'));
+
+        $siswa = Siswa::where('nis', '20267777')->firstOrFail();
+        $this->assertSame(2025, $siswa->tahun_masuk);
+
+        Siswa::create([
+            'nis' => '20268888',
+            'nama' => 'Siswa Lain 2026',
+            'jenis_kelamin' => 'P',
+            'tahun_masuk' => 2026,
+            'status' => 'aktif',
+        ]);
+
+        $indexResponse = $this->actingAs($admin)->get(route('siswa.index', ['tahun_masuk' => 2025]));
+        $indexResponse->assertStatus(200);
+        $indexResponse->assertSee('Siswa Tahun Masuk');
+        $indexResponse->assertDontSee('Siswa Lain 2026');
+
+        $showResponse = $this->actingAs($admin)->get(route('siswa.show', $siswa));
+        $showResponse->assertStatus(200);
+        $showResponse->assertSee('Tahun Masuk');
+        $showResponse->assertSee('2025');
+    }
+
+    public function test_import_rejects_invalid_tahun_masuk(): void
+    {
+        $admin = $this->createAdmin();
+
+        $file = $this->makeUploadedExcel([
+            ['NIS', 'Nama Lengkap', 'Jenis Kelamin', 'Tahun Masuk'],
+            ['20261111', 'Tahun Salah', 'L', 'abc'],
+            ['20261112', 'Tahun Valid', 'P', '2024'],
+        ]);
+
+        $response = $this->actingAs($admin)->post(route('siswa.import'), [
+            'file' => $file,
+            'mode' => 'upsert',
+        ]);
+
+        $response->assertRedirect(route('siswa.index'));
+        $response->assertSessionHas('import_errors');
+        $this->assertDatabaseMissing('siswa', ['nis' => '20261111']);
+        $this->assertDatabaseHas('siswa', [
+            'nis' => '20261112',
+            'tahun_masuk' => 2024,
         ]);
     }
 }

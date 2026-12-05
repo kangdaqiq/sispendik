@@ -426,6 +426,7 @@ class PendaftaranTest extends TestCase
             'nis' => '20261224',
             'nisn' => '0112345678',
             'nik' => '1812024207110004',
+            'tahun_masuk' => now()->year,
         ]);
     }
 }
