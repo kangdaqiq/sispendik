@@ -69,6 +69,7 @@ class SiswaController extends Controller
         $request->validate([
             'file' => 'required|file|mimes:xlsx,xls,csv|max:5120',
             'mode' => 'nullable|in:upsert,skip',
+            'auto_format' => 'nullable|boolean',
         ], [
             'file.required' => 'Pilih file Excel terlebih dahulu.',
             'file.mimes' => 'Format file harus .xlsx, .xls, atau .csv.',
@@ -76,9 +77,10 @@ class SiswaController extends Controller
         ]);
 
         $mode = $request->input('mode', 'upsert');
+        $autoFormat = $request->boolean('auto_format', true);
 
         try {
-            $result = $excelService->importFromFile($request->file('file')->getRealPath(), $mode);
+            $result = $excelService->importFromFile($request->file('file')->getRealPath(), $mode, $autoFormat);
         } catch (\Throwable $e) {
             return redirect()->route('siswa.index')
                 ->with('error', 'Gagal membaca file Excel: ' . $e->getMessage());

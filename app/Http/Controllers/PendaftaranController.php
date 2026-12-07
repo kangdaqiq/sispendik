@@ -53,7 +53,7 @@ class PendaftaranController extends Controller
     public function uploadTemp(Request $request)
     {
         $request->validate([
-            'file' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'file' => 'required|image|mimes:jpeg,png,jpg|max:5120',
         ]);
 
         if ($request->hasFile('file')) {
@@ -151,15 +151,15 @@ class PendaftaranController extends Controller
         }
 
         // File Validation Logic with Temporary Support
-        $rules['foto_kk'] = $request->input('temp_foto_kk') ? 'nullable|image|mimes:jpeg,png,jpg|max:2048' : 'required|image|mimes:jpeg,png,jpg|max:2048';
-        $rules['ijazah_terakhir'] = 'nullable|image|mimes:jpeg,png,jpg|max:2048';
-        $rules['foto_akte_kelahiran'] = $request->input('temp_foto_akte_kelahiran') ? 'nullable|image|mimes:jpeg,png,jpg|max:2048' : 'required|image|mimes:jpeg,png,jpg|max:2048';
+        $rules['foto_kk'] = $request->input('temp_foto_kk') ? 'nullable|image|mimes:jpeg,png,jpg|max:5120' : 'required|image|mimes:jpeg,png,jpg|max:5120';
+        $rules['ijazah_terakhir'] = 'nullable|image|mimes:jpeg,png,jpg|max:5120';
+        $rules['foto_akte_kelahiran'] = $request->input('temp_foto_akte_kelahiran') ? 'nullable|image|mimes:jpeg,png,jpg|max:5120' : 'required|image|mimes:jpeg,png,jpg|max:5120';
 
         $rules['foto_ktp_ortu'] = [
             $request->input('temp_foto_ktp_ortu') ? 'nullable' : 'nullable', // Actually, handled by closure checking
             'image',
             'mimes:jpeg,png,jpg',
-            'max:2048',
+            'max:5120',
             function ($attribute, $value, $fail) use ($request) {
             if (($request->status_ayah == 'masih_hidup' || $request->status_ibu == 'masih_hidup') && empty($value) && empty($request->input('temp_foto_ktp_ortu'))) {
                 $fail('Foto KTP Ortu wajib diupload jika orang tua masih hidup.');

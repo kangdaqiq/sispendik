@@ -151,12 +151,26 @@
                                 accept=".xlsx,.xls,.csv" required>
                         </div>
 
-                        <div class="form-group mb-0">
+                        <div class="form-group">
                             <label for="importMode">Jika NIS sudah terdaftar</label>
                             <select name="mode" id="importMode" class="form-control">
                                 <option value="upsert">Perbarui data siswa yang sudah ada (Update)</option>
                                 <option value="skip">Lewati baris tersebut (Hanya tambah baru)</option>
                             </select>
+                        </div>
+
+                        <div class="form-group mb-0">
+                            <input type="hidden" name="auto_format" value="0">
+                            <div class="custom-control custom-checkbox">
+                                <input type="checkbox" name="auto_format" id="importAutoFormat"
+                                    class="custom-control-input" value="1" checked>
+                                <label class="custom-control-label" for="importAutoFormat">
+                                    Auto-format kapital huruf awal (Title Case)
+                                </label>
+                            </div>
+                            <small class="form-text text-muted">
+                                Merapikan tulisan seperti nama, alamat, dan sekolah asal (contoh: <code>BUDI SANTOSO</code> &rarr; <code>Budi Santoso</code>).
+                            </small>
                         </div>
                     </div>
                     <div class="modal-footer">

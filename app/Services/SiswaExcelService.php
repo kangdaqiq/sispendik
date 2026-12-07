@@ -321,9 +321,10 @@ class SiswaExcelService
      *
      * @param  string  $filePath
      * @param  string  $mode  'upsert' (create or update by NIS) or 'skip' (only create new)
+     * @param  bool  $autoFormat  Automatically format text fields to Title Case (kapital huruf awal)
      * @return array{created: int, updated: int, skipped: int, errors: array<int, string>}
      */
-    public function importFromFile(string $filePath, string $mode = 'upsert'): array
+    public function importFromFile(string $filePath, string $mode = 'upsert', bool $autoFormat = true): array
     {
         $spreadsheet = IOFactory::load($filePath);
         $sheet = $spreadsheet->getActiveSheet();
@@ -384,6 +385,9 @@ class SiswaExcelService
 
             $nis = $this->cleanIdentifier($data['nis'] ?? null);
             $nama = $this->cleanString($data['nama'] ?? null);
+            if ($autoFormat && $nama !== null) {
+                $nama = $this->formatTitleCase($nama);
+            }
             $jk = $this->parseJenisKelamin($data['jenis_kelamin'] ?? null);
 
             $rowErrors = [];
@@ -534,6 +538,9 @@ class SiswaExcelService
                 if (array_key_exists($sf, $data)) {
                     $val = $this->cleanString($data[$sf]);
                     if ($val !== null) {
+                        if ($autoFormat) {
+                            $val = $this->formatTitleCase($val, $this->uppercaseTokensForField($sf));
+                        }
                         $payload[$sf] = $val;
                     }
                 }
@@ -643,6 +650,58 @@ class SiswaExcelService
         }
         $str = trim((string) $value);
         return $str === '' ? null : $str;
+    }
+
+    /**
+     * Normalize whitespace and convert text to Title Case (kapital huruf awal),
+     * while preserving specified Indonesian abbreviations in uppercase.
+     *
+     * @param  array<int, string>  $uppercaseTokens
+     */
+    private function formatTitleCase(?string $value, array $uppercaseTokens = []): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $collapsed = preg_replace('/\s+/u', ' ', trim($value));
+        if ($collapsed === null || $collapsed === '') {
+            return null;
+        }
+
+        $formatted = mb_convert_case(mb_strtolower($collapsed, 'UTF-8'), MB_CASE_TITLE, 'UTF-8');
+
+        if (!empty($uppercaseTokens)) {
+            $pattern = '/(?<![\pL\pN])(' . implode('|', array_map('preg_quote', $uppercaseTokens)) . ')(?![\pL\pN])/iu';
+            $formatted = preg_replace_callback($pattern, static fn (array $m) => mb_strtoupper($m[1], 'UTF-8'), $formatted) ?? $formatted;
+        }
+
+        return $formatted;
+    }
+
+    /**
+     * Return Indonesian abbreviations that should stay uppercase for a given field.
+     *
+     * @return array<int, string>
+     */
+    private function uppercaseTokensForField(string $field): array
+    {
+        return match ($field) {
+            'sekolah_asal', 'pendidikan_ayah', 'pendidikan_ibu', 'pendidikan_wali' => [
+                'SD', 'SDN', 'SDI', 'SDS', 'MI', 'MIN', 'MIS',
+                'SMP', 'SMPN', 'SMPS', 'MTS', 'MTSN', 'MTSS',
+                'SMA', 'SMAN', 'SMAS', 'SMK', 'SMKN', 'SMKS',
+                'MA', 'MAN', 'MAS', 'TK', 'PAUD', 'RA', 'SLB', 'PKBM',
+                'D1', 'D2', 'D3', 'D4', 'S1', 'S2', 'S3',
+            ],
+            'pekerjaan_ayah', 'pekerjaan_ibu', 'pekerjaan_wali' => [
+                'PNS', 'TNI', 'POLRI', 'ASN', 'PPPK', 'BUMN', 'BUMD',
+            ],
+            'alamat', 'alamat_detail', 'provinsi' => [
+                'RT', 'RW', 'DKI', 'DIY',
+            ],
+            default => [],
+        };
     }
 
     private function cleanIdentifier($value): ?string

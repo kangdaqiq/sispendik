@@ -843,7 +843,7 @@
                         class="bg-blue-100 text-blue-700 font-bold rounded-full w-8 h-8 flex items-center justify-center">4</span>
                     <h3 class="text-lg font-bold text-gray-800">Upload Dokumen Persyaratan</h3>
                 </div>
-                <p class="text-xs font-semibold text-blue-600 bg-blue-100 px-3 py-1 rounded-full">Max 2MB per file
+                <p class="text-xs font-semibold text-blue-600 bg-blue-100 px-3 py-1 rounded-full">Max 5MB per file
                     (JPG/PNG)</p>
             </div>
             <div class="p-6">
