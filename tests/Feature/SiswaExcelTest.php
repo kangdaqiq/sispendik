@@ -328,4 +328,23 @@ class SiswaExcelTest extends TestCase
             'tahun_masuk' => 2024,
         ]);
     }
+
+    public function test_siswa_index_uses_bootstrap_four_pagination(): void
+    {
+        $admin = $this->createAdmin();
+
+        for ($i = 1; $i <= 16; $i++) {
+            Siswa::create([
+                'nis' => '2026' . str_pad((string) $i, 4, '0', STR_PAD_LEFT),
+                'nama' => 'Siswa ' . $i,
+                'jenis_kelamin' => 'L',
+                'status' => 'aktif',
+            ]);
+        }
+
+        $response = $this->actingAs($admin)->get(route('siswa.index'));
+        $response->assertStatus(200);
+        $response->assertSee('class="pagination"', false);
+        $response->assertDontSee('w-5 h-5', false);
+    }
 }

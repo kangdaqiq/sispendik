@@ -43,4 +43,8 @@ return [
         'group_guru' => env('WA_GROUP_GURU'),
     ],
 
+    'external_api' => [
+        'keys' => env('EXTERNAL_API_KEY'),
+    ],
+
 ];

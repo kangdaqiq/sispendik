@@ -38,6 +38,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('siswa', SiswaController::class);
     Route::resource('guru', GuruController::class);
     Route::resource('kelas', KelasController::class)->parameters(['kelas' => 'kela']);
+    Route::post('kelas/{kela}/siswa', [KelasController::class , 'addSiswa'])->name('kelas.siswa.store');
+    Route::delete('kelas/{kela}/siswa/{siswa}', [KelasController::class , 'removeSiswa'])->name('kelas.siswa.destroy');
     Route::resource('jurusan', JurusanController::class);
     Route::resource('mata-pelajaran', MataPelajaranController::class)->parameters(['mata-pelajaran' => 'mataPelajaran']);
     Route::resource('tahun-ajaran', TahunAjaranController::class)->parameters(['tahun-ajaran' => 'tahunAjaran']);
