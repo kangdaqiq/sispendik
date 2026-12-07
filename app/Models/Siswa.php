@@ -89,7 +89,23 @@ class Siswa extends Model
 
     public function kelasAktif()
     {
-        $ta = TahunAjaran::aktif();
-        return $ta ? $this->kelas()->where('kelas_siswa.tahun_ajaran_id', $ta->id)->first() : null;
+        $taIds = TahunAjaran::rombelIdsFor();
+        if (empty($taIds)) {
+            return null;
+        }
+
+        $matches = $this->kelas()->whereIn('kelas_siswa.tahun_ajaran_id', $taIds)->get();
+        if ($matches->isEmpty()) {
+            return null;
+        }
+
+        foreach ($taIds as $id) {
+            $found = $matches->first(fn ($k) => (int) ($k->pivot->tahun_ajaran_id ?? $k->tahun_ajaran_id) === $id);
+            if ($found) {
+                return $found;
+            }
+        }
+
+        return $matches->first();
     }
 }

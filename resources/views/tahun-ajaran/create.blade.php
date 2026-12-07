@@ -8,6 +8,15 @@
             <a href="{{ route('tahun-ajaran.index') }}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i></a>
         </div>
         <div class="card-body">
+            @if ($errors->any())
+                <div class="alert alert-danger mb-3">
+                    <ul class="mb-0 pl-3">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             <form action="{{ route('tahun-ajaran.store') }}" method="POST">
                 @csrf
                 <div class="form-group">

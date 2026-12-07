@@ -23,4 +23,29 @@ class TahunAjaran extends Model
     {
         return static::where('is_aktif', true)->first();
     }
+
+    /**
+     * Return all tahun_ajaran IDs belonging to the same academic year (nama),
+     * ordered with the primary/target ID first.
+     * Allows classes created in Ganjil to remain active automatically in Genap.
+     *
+     * @return array<int, int>
+     */
+    public static function rombelIdsFor(?int $tahunAjaranId = null): array
+    {
+        $ta = $tahunAjaranId ? static::find($tahunAjaranId) : static::aktif();
+        if (!$ta) {
+            return [];
+        }
+
+        $ids = static::where('nama', $ta->nama)
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        // Ensure target/active ID comes first
+        usort($ids, fn ($a, $b) => ($a === (int) $ta->id ? -1 : ($b === (int) $ta->id ? 1 : $a <=> $b)));
+
+        return $ids;
+    }
 }

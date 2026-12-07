@@ -14,7 +14,7 @@
                     <div class="form-group">
                         <label class="form-label">Tahun Ajaran *</label>
                         <select name="tahun_ajaran_id" class="form-control" required>
-                            @foreach($ta as $t)<option value="{{ $t->id }}" {{ $kelas->tahun_ajaran_id == $t->id ? 'selected' : '' }}>{{ $t->nama }}</option>@endforeach
+                            @foreach($ta as $t)<option value="{{ $t->id }}" {{ $kelas->tahun_ajaran_id == $t->id ? 'selected' : '' }}>{{ $t->nama }} - {{ ucfirst($t->semester) }}</option>@endforeach
                         </select>
                     </div>
                     <div class="form-group">

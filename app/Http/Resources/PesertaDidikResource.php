@@ -10,12 +10,26 @@ class PesertaDidikResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
-        $targetTahunAjaranId = $request->attributes->get('api_tahun_ajaran_id');
+        $targetTahunAjaranIds = $request->attributes->get('api_tahun_ajaran_ids');
+        if (!is_array($targetTahunAjaranIds)) {
+            $singleId = $request->attributes->get('api_tahun_ajaran_id');
+            $targetTahunAjaranIds = $singleId ? [(int) $singleId] : [];
+        }
 
         $kelasCollection = $this->relationLoaded('kelas') ? $this->kelas : collect();
-        $kelasAktif = $targetTahunAjaranId
-            ? $kelasCollection->first(fn ($k) => (int) ($k->pivot->tahun_ajaran_id ?? $k->tahun_ajaran_id) === (int) $targetTahunAjaranId)
-            : $kelasCollection->first();
+        $kelasAktif = null;
+        if (!empty($targetTahunAjaranIds)) {
+            foreach ($targetTahunAjaranIds as $taId) {
+                $kelasAktif = $kelasCollection->first(
+                    fn ($k) => (int) ($k->pivot->tahun_ajaran_id ?? $k->tahun_ajaran_id) === (int) $taId
+                );
+                if ($kelasAktif) {
+                    break;
+                }
+            }
+        } else {
+            $kelasAktif = $kelasCollection->first();
+        }
 
         $data = [
             'id' => $this->id,

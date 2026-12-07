@@ -202,4 +202,37 @@ class PesertaDidikApiTest extends TestCase
             'is_active' => true,
         ]);
     }
+
+    public function test_api_inherits_classes_when_genap_semester_is_active(): void
+    {
+        $data = $this->seedAcademicData();
+        [, $token] = ApiToken::issue('Aplikasi Absensi');
+
+        // Deactivate 2026/2027 Ganjil and activate 2026/2027 Genap
+        $data['ta']->update(['is_aktif' => false]);
+        $taGenap = TahunAjaran::create([
+            'nama' => '2026/2027',
+            'semester' => 'genap',
+            'tanggal_mulai' => '2027-01-05',
+            'tanggal_selesai' => '2027-06-20',
+            'is_aktif' => true,
+        ]);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/peserta-didik/' . $data['siswa1']->nis)
+            ->assertStatus(200)
+            ->assertJsonPath('data.kelas_aktif.nama', 'X-TKJ-1')
+            ->assertJsonPath('data.kelas_aktif.nomor_absen', 1);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/kelas?aktif_only=1')
+            ->assertStatus(200)
+            ->assertJsonCount(2, 'data');
+
+        $this->withToken($token)
+            ->getJson('/api/v1/tahun-ajaran')
+            ->assertStatus(200)
+            ->assertJsonPath('data.0.id', $taGenap->id)
+            ->assertJsonPath('data.0.semester', 'genap');
+    }
 }

@@ -28,7 +28,9 @@ class PesertaDidikController extends Controller
 
         $targetTahunAjaranId = $validated['tahun_ajaran_id']
             ?? TahunAjaran::aktif()?->id;
+        $targetTahunAjaranIds = TahunAjaran::rombelIdsFor($targetTahunAjaranId ? (int) $targetTahunAjaranId : null);
         $request->attributes->set('api_tahun_ajaran_id', $targetTahunAjaranId);
+        $request->attributes->set('api_tahun_ajaran_ids', $targetTahunAjaranIds);
 
         $query = Siswa::query()->with([
             'kelas.tahunAjaran',
@@ -60,10 +62,10 @@ class PesertaDidikController extends Controller
 
         if (!empty($validated['kelas_id'])) {
             $kelasId = $validated['kelas_id'];
-            $query->whereHas('kelas', function ($q) use ($kelasId, $targetTahunAjaranId) {
+            $query->whereHas('kelas', function ($q) use ($kelasId, $targetTahunAjaranIds) {
                 $q->where('kelas.id', $kelasId);
-                if ($targetTahunAjaranId) {
-                    $q->where('kelas_siswa.tahun_ajaran_id', $targetTahunAjaranId);
+                if (!empty($targetTahunAjaranIds)) {
+                    $q->whereIn('kelas_siswa.tahun_ajaran_id', $targetTahunAjaranIds);
                 }
             });
         }
@@ -71,9 +73,9 @@ class PesertaDidikController extends Controller
         if (!empty($validated['jurusan_id']) || !empty($validated['tingkat'])) {
             $jurusanId = $validated['jurusan_id'] ?? null;
             $tingkat = $validated['tingkat'] ?? null;
-            $query->whereHas('kelas', function ($q) use ($jurusanId, $tingkat, $targetTahunAjaranId) {
-                if ($targetTahunAjaranId) {
-                    $q->where('kelas_siswa.tahun_ajaran_id', $targetTahunAjaranId);
+            $query->whereHas('kelas', function ($q) use ($jurusanId, $tingkat, $targetTahunAjaranIds) {
+                if (!empty($targetTahunAjaranIds)) {
+                    $q->whereIn('kelas_siswa.tahun_ajaran_id', $targetTahunAjaranIds);
                 }
                 if ($jurusanId) {
                     $q->where('kelas.jurusan_id', $jurusanId);
@@ -109,7 +111,9 @@ class PesertaDidikController extends Controller
         $targetTahunAjaranId = $request->input('tahun_ajaran_id')
             ? (int) $request->input('tahun_ajaran_id')
             : TahunAjaran::aktif()?->id;
+        $targetTahunAjaranIds = TahunAjaran::rombelIdsFor($targetTahunAjaranId);
         $request->attributes->set('api_tahun_ajaran_id', $targetTahunAjaranId);
+        $request->attributes->set('api_tahun_ajaran_ids', $targetTahunAjaranIds);
 
         $baseQuery = Siswa::query()->with([
             'kelas.tahunAjaran',
@@ -156,11 +160,14 @@ class PesertaDidikController extends Controller
             ->withCount('siswa');
 
         if (!empty($validated['tahun_ajaran_id'])) {
-            $query->where('tahun_ajaran_id', $validated['tahun_ajaran_id']);
+            $taIds = TahunAjaran::rombelIdsFor((int) $validated['tahun_ajaran_id']);
+            if (!empty($taIds)) {
+                $query->whereIn('tahun_ajaran_id', $taIds);
+            }
         } elseif ($request->boolean('aktif_only')) {
-            $aktifId = TahunAjaran::aktif()?->id;
-            if ($aktifId) {
-                $query->where('tahun_ajaran_id', $aktifId);
+            $taIds = TahunAjaran::rombelIdsFor();
+            if (!empty($taIds)) {
+                $query->whereIn('tahun_ajaran_id', $taIds);
             }
         }
 

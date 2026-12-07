@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\TahunAjaran;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TahunAjaranController extends Controller
 {
@@ -20,15 +21,26 @@ class TahunAjaranController extends Controller
 
     public function store(Request $request)
     {
+        $request->merge(['nama' => trim((string) $request->input('nama'))]);
+
         $validated = $request->validate([
-            'nama' => 'required|string',
+            'nama' => [
+                'required',
+                'string',
+                Rule::unique('tahun_ajaran', 'nama')->where(fn ($q) => $q->where('semester', $request->input('semester'))),
+            ],
             'semester' => 'required|in:ganjil,genap',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
             'is_aktif' => 'boolean',
+        ], [
+            'nama.unique' => 'Tahun ajaran dan semester tersebut sudah terdaftar.',
         ]);
+
+        $validated['is_aktif'] = $request->boolean('is_aktif');
+
         // Jika diset aktif, nonaktifkan yang lain
-        if (!empty($validated['is_aktif'])) {
+        if ($validated['is_aktif']) {
             TahunAjaran::where('is_aktif', true)->update(['is_aktif' => false]);
         }
         TahunAjaran::create($validated);
@@ -42,14 +54,27 @@ class TahunAjaranController extends Controller
 
     public function update(Request $request, TahunAjaran $tahunAjaran)
     {
+        $request->merge(['nama' => trim((string) $request->input('nama'))]);
+
         $validated = $request->validate([
-            'nama' => 'required|string',
+            'nama' => [
+                'required',
+                'string',
+                Rule::unique('tahun_ajaran', 'nama')
+                    ->where(fn ($q) => $q->where('semester', $request->input('semester')))
+                    ->ignore($tahunAjaran->id),
+            ],
             'semester' => 'required|in:ganjil,genap',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'required|date|after:tanggal_mulai',
             'is_aktif' => 'boolean',
+        ], [
+            'nama.unique' => 'Tahun ajaran dan semester tersebut sudah terdaftar.',
         ]);
-        if (!empty($validated['is_aktif'])) {
+
+        $validated['is_aktif'] = $request->boolean('is_aktif');
+
+        if ($validated['is_aktif']) {
             TahunAjaran::where('is_aktif', true)->where('id', '!=', $tahunAjaran->id)->update(['is_aktif' => false]);
         }
         $tahunAjaran->update($validated);

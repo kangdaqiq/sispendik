@@ -37,6 +37,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('siswa/import', [SiswaController::class , 'import'])->name('siswa.import');
     Route::resource('siswa', SiswaController::class);
     Route::resource('guru', GuruController::class);
+    Route::get('kelas/kenaikan', [KelasController::class , 'kenaikanForm'])->name('kelas.kenaikan');
+    Route::post('kelas/kenaikan', [KelasController::class , 'kenaikanProcess'])->name('kelas.kenaikan.process');
     Route::resource('kelas', KelasController::class)->parameters(['kelas' => 'kela']);
     Route::post('kelas/{kela}/siswa', [KelasController::class , 'addSiswa'])->name('kelas.siswa.store');
     Route::delete('kelas/{kela}/siswa/{siswa}', [KelasController::class , 'removeSiswa'])->name('kelas.siswa.destroy');
